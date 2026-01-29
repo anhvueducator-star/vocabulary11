@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu Học Tập Tương Tác: Vocabulary & Collocations</title>
+    <style>
+        /* =====================================================
+        PHẦN 1: CSS - GIAO DIỆN & TRÌNH BÀY
+        =====================================================
+        */
+        :root {
+            --primary-color: #2c3e50; /* Xanh đậm */
+            --accent-color: #3498db;  /* Xanh dương */
+            --success-color: #27ae60; /* Xanh lá */
+            --danger-color: #e74c3c;  /* Đỏ */
+            --bg-light: #ecf0f1;
+            --paper-color: #ffffff;
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: var(--font-main);
+            background-color: #dcdcdc; /* Nền xám để làm nổi bật tờ giấy */
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        /* Khung giấy A4 */
+        .a4-container {
+            width: 210mm;
+            min-height: 297mm;
+            background: var(--paper-color);
+            margin: 0 auto;
+            padding: 25mm 20mm;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        /* Header thông tin */
+        header {
+            border-bottom: 3px double var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            font-size: 24px;
+            margin: 0 0 10px 0;
+        }
+
+        .sub-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            color: #555;
+        }
+
+        /* Ô nhập thông tin học sinh */
+        .student-info {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .student-info input {
+            border: none;
+            border-bottom: 1px dashed #999;
+            background: transparent;
+            padding: 5px;
+            font-family: inherit;
+            font-size: 16px;
+            outline: none;
+            width: 200px;
+        }
+
+        /* Đồng hồ đếm ngược (Sticky) */
+        .timer-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* Bố cục 2 cột */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 35% 60%; /* Cột trái nhỏ hơn cho Word Bank */
+            gap: 5%;
+        }
+
+        /* Cột trái: Word Bank & Hướng dẫn */
+        .left-panel {
+            background: var(--bg-light);
+            padding: 15px;
+            border-radius: 8px;
+            height: fit-content;
+            position: sticky;
+            top: 60px; /* Để không bị timer che */
+            border: 2px solid var(--accent-color);
+        }
+
+        .word-bank-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        /* Thẻ từ để kéo thả */
+        .draggable-word {
+            background: white;
+            border: 1px solid var(--primary-color);
+            padding: 5px 10px;
+            cursor: grab;
+            border-radius: 4px;
+            font-weight: bold;
+            box-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+            user-select: none;
+        }
+
+        .draggable-word:active {
+            cursor: grabbing;
+        }
+
+        .draggable-word.used {
+            opacity: 0.5;
+            text-decoration: line-through;
+            pointer-events: none;
+            background: #ddd;
+        }
+
+        /* Cột phải: Câu hỏi */
+        .right-panel {
+            padding-right: 10px;
+        }
+
+        .exercise-section {
+            margin-bottom: 30px;
+        }
+
+        .exercise-title {
+            background: var(--primary-color);
+            color: white;
+            padding: 5px 10px;
+            display: inline-block;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .sentence {
+            margin-bottom: 15px;
+            line-height: 2;
+            font-size: 16px;
+            position: relative;
+        }
+
+        /* Vùng thả (Drop zone) cho Bài 1 */
+        .drop-zone {
+            display: inline-block;
+            min-width: 80px;
+            height: 30px;
+            border-bottom: 2px dashed #999;
+            margin: 0 5px;
+            vertical-align: middle;
+            text-align: center;
+            font-weight: bold;
+            color: var(--accent-color);
+            transition: all 0.3s;
+        }
+
+        .drop-zone.drag-over {
+            background: #e8f6f3;
+            border-color: var(--success-color);
+            transform: scale(1.1);
+        }
+
+        .drop-zone.correct-drop {
+            border-bottom: 2px solid var(--success-color);
+            color: var(--success-color);
+        }
+
+        /* Hiệu ứng báo động đỏ */
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        .error-flash {
+            animation: shake 0.4s ease-in-out;
+            border-bottom-color: var(--danger-color) !important;
+            background-color: rgba(231, 76, 60, 0.2);
+        }
+
+        /* Input điền từ cho Bài 2 */
+        .fill-input {
+            border: none;
+            border-bottom: 2px solid #ccc;
+            width: 120px;
+            padding: 0 5px;
+            font-size: 16px;
+            font-family: inherit;
+            color: var(--primary-color);
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .fill-input:focus {
+            outline: none;
+            border-bottom-color: var(--accent-color);
+        }
+
+        .fill-input.correct {
+            border-bottom-color: var(--success-color);
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        .fill-input.wrong {
+            border-bottom-color: var(--danger-color);
+            color: var(--danger-color);
+        }
+
+        /* Nút chức năng mở rộng (Giải thích / Dịch) */
+        .action-btn-group {
+            display: none; /* Ẩn mặc định, hiện sau khi nộp */
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+        .btn-small {
+            border: none;
+            padding: 2px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-right: 5px;
+            color: white;
+            opacity: 0.9;
+            transition: 0.2s;
+        }
+
+        .btn-explain { background-color: var(--success-color); }
+        .btn-translate { background-color: var(--danger-color); }
+        .btn-small:hover { opacity: 1; transform: scale(1.05); }
+
+        /* Hộp hiển thị nội dung giải thích/dịch */
+        .info-box {
+            display: none;
+            margin-top: 5px;
+            padding: 8px;
+            border-radius: 5px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .explain-content { background: #e8f8f5; border-left: 3px solid var(--success-color); }
+        .translate-content { background: #fdedec; border-left: 3px solid var(--danger-color); }
+
+        /* Khu vực Nút điều khiển chung */
+        .controls {
+            margin-top: 40px;
+            text-align: center;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+
+        .btn-main {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0 10px;
+            text-transform: uppercase;
+            font-weight: bold;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+            transition: all 0.1s;
+        }
+
+        .btn-submit { background-color: var(--primary-color); color: white; }
+        .btn-submit:active { transform: translateY(4px); box-shadow: none; }
+
+        .btn-reset { background-color: #95a5a6; color: white; }
+        .btn-reset:active { transform: translateY(4px); box-shadow: none; }
+
+        /* Khu vực kết quả */
+        #result-area {
+            display: none;
+            margin-top: 30px;
+            text-align: center;
+            background: #eaf2f8;
+            padding: 20px;
+            border-radius: 10px;
+            animation: fadeIn 0.5s;
+        }
+
+        #score-display {
+            font-size: 40px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        /* Checklist tự đánh giá */
+        .self-check-card {
+            margin-top: 50px;
+            border: 2px dashed #aaa;
+            padding: 20px;
+            page-break-inside: avoid;
+        }
+
+        .check-item {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dotted #ccc;
+            padding: 8px 0;
+        }
+
+        /* Responsive Mobile */
+        @media (max-width: 768px) {
+            .a4-container { width: 100%; padding: 15px; min-height: auto; }
+            .content-grid { grid-template-columns: 1fr; }
+            .left-panel { position: static; margin-bottom: 20px; height: auto; }
+            .timer-bar { font-size: 14px; padding: 5px; }
+            body { padding: 0; }
+        }
+
+        /* In ấn */
+        @media print {
+            body { background: white; padding: 0; }
+            .a4-container { box-shadow: none; width: 100%; margin: 0; padding: 0; }
+            .timer-bar, .controls, .btn-small { display: none !important; }
+            .student-info input { border: none; border-bottom: 1px solid black; }
+            .left-panel { border: 1px solid #ccc; }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="timer-bar" id="timer">Thời gian còn lại: 15:00</div>
+
+    <div class="a4-container">
+        
+        <header>
+            <h1>PHIẾU HỌC TẬP: ENGLISH VOCABULARY</h1>
+            <div class="sub-header">
+                <span>Môn: TIẾNG ANH THPT</span>
+                <span>Chủ đề: Work & Business Disputes</span>
+            </div>
+        </header>
+
+        <div class="student-info">
+            <label>Họ và Tên:</label>
+            <input type="text" id="studentName" placeholder="Nhập tên của em...">
+            <label>Lớp:</label>
+            <input type="text" id="className" placeholder="Lớp...">
+        </div>
+
+        <div class="content-grid">
+            
+            <div class="left-panel">
+                <h3 style="margin-top:0; color: var(--accent-color); border-bottom: 2px solid #ddd; padding-bottom: 5px;">WORD BANK (Bài 1)</h3>
+                <p style="font-size: 13px; font-style: italic;">Kéo từ ở đây thả vào chỗ trống bên phải. <br>Sai sẽ báo đỏ!</p>
+                
+                <div class="word-bank-container" id="wordBank">
+                    </div>
+
+                <div style="margin-top: 30px;">
+                    <h4 style="margin-bottom: 5px;">Lưu ý làm bài:</h4>
+                    <ul style="font-size: 14px; padding-left: 20px; color: #555;">
+                        <li>Bài 1: Kéo thả từ.</li>
+                        <li>Bài 2: Tự điền từ.</li>
+                        <li>Nộp bài để xem giải thích chi tiết.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                
+                <div class="exercise-section">
+                    <div class="exercise-title">Exercise 1: Complete with a suitable verb</div>
+                    <div id="ex1-container">
+                        </div>
+                </div>
+
+                <div class="exercise-section">
+                    <div class="exercise-title">Exercise 2: Complete the dialogues</div>
+                    <div id="ex2-container">
+                         </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-main btn-submit" onclick="gradeTest()">NỘP BÀI (FINISH)</button>
+            <button class="btn-main btn-reset" onclick="resetTest()">LÀM LẠI</button>
+        </div>
+
+        <div id="result-area">
+            <h3>KẾT QUẢ ĐÁNH GIÁ</h3>
+            <div id="score-display">0 / 10</div>
+            <p id="feedback-msg" style="font-size: 18px; color: #555;">...</p>
+        </div>
+
+        <div class="self-check-card">
+            <h3 style="margin: 0 0 15px 0; text-transform: uppercase; color: #444;">Checklist Tự Đánh Giá</h3>
+            <div class="check-item">
+                <span>1. Hiểu và sử dụng đúng Collocation (Cụm từ cố định)</span>
+                <span>... / 5 điểm</span>
+            </div>
+            <div class="check-item">
+                <span>2. Từ vựng về chủ đề Lao động & Tranh chấp</span>
+                <span>... / 3 điểm</span>
+            </div>
+            <div class="check-item">
+                <span>3. Chính tả và Ngữ pháp</span>
+                <span>... / 2 điểm</span>
+            </div>
+            <div style="text-align: right; margin-top: 10px; font-weight: bold;">
+                TỔNG: ........ / 10
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /*
+        =====================================================
+        PHẦN 2: JAVASCRIPT - LOGIC & DỮ LIỆU
+        Giáo viên có thể chỉnh sửa nội dung trong các biến bên dưới.
+        =====================================================
+        */
+
+        // Dữ liệu Bài 1 (Kéo thả)
+        const exercise1Data = [
+            { id: 1, text: "He [DROP] the standard for others to follow.", answer: "set", translation: "Anh ấy đã thiết lập tiêu chuẩn cho những người khác noi theo.", explain: "'Set the standard' là một cụm từ cố định (collocation) mang nghĩa thiết lập tiêu chuẩn." },
+            { id: 2, text: "We must act now in order to [DROP] the dispute.", answer: "settle", translation: "Chúng ta phải hành động ngay để giải quyết tranh chấp.", explain: "'Settle the dispute' nghĩa là dàn xếp, giải quyết một cuộc tranh chấp." },
+            { id: 3, text: "The union must [DROP] their members before strike action.", answer: "ballot", translation: "Công đoàn phải tổ chức bỏ phiếu kín các thành viên trước khi đình công.", explain: "'Ballot' (động từ) nghĩa là tổ chức bỏ phiếu kín để lấy ý kiến số đông." },
+            { id: 4, text: "They haven't [DROP] a date for the next meeting yet.", answer: "set", translation: "Họ vẫn chưa ấn định ngày cho cuộc họp tiếp theo.", explain: "'Set a date' nghĩa là ấn định, chọn ra một ngày cụ thể." },
+            { id: 5, text: "We must find a way to [DROP] the deadlock.", answer: "break", translation: "Chúng ta phải tìm cách phá vỡ thế bế tắc.", explain: "'Break the deadlock' là thành ngữ chỉ việc thoát khỏi tình huống không lối thoát." },
+            { id: 6, text: "The government has failed to [DROP] the economic decline.", answer: "halt", translation: "Chính phủ đã thất bại trong việc ngăn chặn sự suy thoái kinh tế.", explain: "'Halt' nghĩa là làm dừng lại, ngăn chặn (thường dùng cho sự sụt giảm, suy thoái)." },
+            { id: 7, text: "If demands aren't met, workers will [DROP] their call for strike.", answer: "step up", translation: "Nếu yêu cầu không được đáp ứng, công nhân sẽ đẩy mạnh lời kêu gọi đình công.", explain: "'Step up' là cụm động từ nghĩa là gia tăng, đẩy mạnh cường độ." }
+        ];
+
+        // Dữ liệu Bài 2 (Điền từ)
+        const exercise2Data = [
+            { id: 1, question: "Is it the only factory to close? ~ No, there have been lots of ...", answer: ["closures"], translation: "Đây có phải là nhà máy duy nhất đóng cửa không? ~ Không, có rất nhiều vụ đóng cửa.", explain: "'Closure' (danh từ) là sự đóng cửa (nhà máy, doanh nghiệp)." },
+            { id: 2, question: "Why are they going on strike? ~ It's a ... over pay I believe.", answer: ["dispute"], translation: "Tại sao họ lại đình công? ~ Tôi tin đó là một cuộc tranh chấp về tiền lương.", explain: "'Dispute' là cuộc tranh chấp, mâu thuẫn (thường dùng trong quan hệ lao động)." },
+            { id: 3, question: "Has this happened before? ~ No, it would set a ...", answer: ["precedent"], translation: "Chuyện này đã từng xảy ra chưa? ~ Chưa, nó sẽ tạo ra một tiền lệ.", explain: "'Set a precedent' là cụm từ nghĩa là tạo ra một tiền lệ (điều chưa từng có trước đây)." },
+            { id: 4, question: "Have they reached an agreement? ~ No, the talks ended in ...", answer: ["deadlock"], translation: "Họ đã đạt được thỏa thuận chưa? ~ Chưa, các cuộc đàm phán đã kết thúc trong bế tắc.", explain: "'End in deadlock' nghĩa là kết thúc mà không có kết quả, lâm vào ngõ cụt." },
+            { id: 5, question: "Will the government sell the railways? ~ Yes, plans to ... them.", answer: ["privatize", "privatise"], translation: "Chính phủ sẽ bán đường sắt chứ? ~ Vâng, có kế hoạch tư nhân hóa chúng.", explain: "'Privatize' nghĩa là tư nhân hóa (chuyển từ sở hữu nhà nước sang tư nhân)." },
+            { id: 6, question: "What will happen if you leave? ~ I think others may be ... to follow.", answer: ["inclined", "likely"], translation: "Chuyện gì sẽ xảy ra nếu bạn rời đi? ~ Tôi nghĩ những người khác có thể sẽ làm theo.", explain: "'Inclined to' hoặc 'Likely to' đều có nghĩa là có khuynh hướng hoặc có khả năng sẽ làm gì đó." }
+        ];
+
+        const wordBankItems = ["set", "settle", "ballot", "set", "break", "halt", "step up"]; // Danh sách từ để kéo thả
+
+        // --- KHỞI TẠO ---
+        let totalTime = (exercise1Data.length + exercise2Data.length) * 60; // 1 phút/câu
+        let timerInterval;
+        let isSubmitted = false;
+
+        window.onload = function() {
+            renderExercise1();
+            renderExercise2();
+            renderWordBank();
+            startTimer();
+        };
+
+        // --- RENDER GIAO DIỆN ---
+
+        function renderWordBank() {
+            const container = document.getElementById('wordBank');
+            container.innerHTML = '';
+            // Đảo ngẫu nhiên từ
+            let shuffledWords = [...wordBankItems].sort(() => Math.random() - 0.5);
+            
+            shuffledWords.forEach((word, index) => {
+                const span = document.createElement('span');
+                span.className = 'draggable-word';
+                span.draggable = true;
+                span.innerText = word;
+                span.id = `word-${index}`;
+                
+                // Sự kiện Drag
+                span.ondragstart = (e) => {
+                    e.dataTransfer.setData("text", word);
+                    e.dataTransfer.setData("id", span.id);
+                    span.style.opacity = '0.5';
+                };
+                span.ondragend = () => { span.style.opacity = '1'; };
+                
+                container.appendChild(span);
+            });
+        }
+
+        function renderExercise1() {
+            const container = document.getElementById('ex1-container');
+            let html = '';
+            exercise1Data.forEach((item, index) => {
+                const parts = item.text.split('[DROP]');
+                html += `
+                    <div class="sentence" id="ex1-row-${index}">
+                        <strong>${index + 1}.</strong> ${parts[0]} 
+                        <span class="drop-zone" data-answer="${item.answer}" ondrop="drop(event)" ondragover="allowDrop(event)"></span> 
+                        ${parts[1]}
+                        
+                        <div class="action-btn-group" id="btn-group-ex1-${index}">
+                            <button class="btn-small btn-explain" onclick="toggleInfo('ex1-expl-${index}')">Giải thích</button>
+                            <button class="btn-small btn-translate" onclick="toggleInfo('ex1-trans-${index}')">Dịch nghĩa</button>
+                        </div>
+                        <div class="info-box explain-content" id="ex1-expl-${index}">${item.explain}</div>
+                        <div class="info-box translate-content" id="ex1-trans-${index}">${item.translation}</div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function renderExercise2() {
+            const container = document.getElementById('ex2-container');
+            let html = '';
+            exercise2Data.forEach((item, index) => {
+                html += `
+                    <div class="sentence">
+                        <strong>${index + 1}.</strong> ${item.question.replace('...', `<input type="text" class="fill-input" id="ex2-input-${index}">`)}
+                        
+                        <div class="action-btn-group" id="btn-group-ex2-${index}">
+                            <button class="btn-small btn-explain" onclick="toggleInfo('ex2-expl-${index}')">Giải thích</button>
+                            <button class="btn-small btn-translate" onclick="toggleInfo('ex2-trans-${index}')">Dịch nghĩa</button>
+                        </div>
+                        <div class="info-box explain-content" id="ex2-expl-${index}">${item.explain}</div>
+                        <div class="info-box translate-content" id="ex2-trans-${index}">${item.translation}</div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        // --- XỬ LÝ DRAG & DROP ---
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+            ev.target.classList.add('drag-over');
+        }
+
+        // Xóa class highlight khi rời chuột ra (optional handling for clearer UI)
+        document.addEventListener("dragleave", (event) => {
+            if (event.target.classList.contains("drop-zone")) {
+                event.target.classList.remove("drag-over");
+            }
+        });
+
+        function drop(ev) {
+            ev.preventDefault();
+            ev.target.classList.remove('drag-over');
+
+            if(isSubmitted) return; // Không cho kéo thả khi đã nộp bài
+
+            const draggedWord = ev.dataTransfer.getData("text");
+            const draggedId = ev.dataTransfer.getData("id");
+            const expectedAnswer = ev.target.getAttribute('data-answer');
+
+            // --- KIỂM TRA NGAY LẬP TỨC ---
+            if (draggedWord.toLowerCase() === expectedAnswer.toLowerCase()) {
+                // Đúng
+                ev.target.innerText = draggedWord;
+                ev.target.classList.add('correct-drop');
+                ev.target.removeAttribute('ondrop'); // Khóa ô này lại
+                
+                // Làm mờ từ trong Word Bank
+                const originalWord = document.getElementById(draggedId);
+                if(originalWord) originalWord.classList.add('used');
+
+            } else {
+                // Sai: Báo động đỏ
+                ev.target.classList.add('error-flash');
+                setTimeout(() => {
+                    ev.target.classList.remove('error-flash');
+                }, 500);
+            }
+        }
+
+        // --- XỬ LÝ TIMER ---
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                if (totalTime <= 0) {
+                    clearInterval(timerInterval);
+                    gradeTest();
+                    alert("Đã hết thời gian làm bài!");
+                    return;
+                }
+                totalTime--;
+                let m = Math.floor(totalTime / 60);
+                let s = totalTime % 60;
+                document.getElementById('timer').innerText = `Thời gian còn lại: ${m < 10 ? '0'+m : m}:${s < 10 ? '0'+s : s}`;
+            }, 1000);
+        }
+
+        // --- CHẤM ĐIỂM & HOÀN THÀNH ---
+        function gradeTest() {
+            if (isSubmitted) return;
+            isSubmitted = true;
+            clearInterval(timerInterval);
+
+            let score = 0;
+            const totalQuestions = exercise1Data.length + exercise2Data.length;
+
+            // Chấm Bài 1 (Đã kiểm tra lúc kéo thả, giờ chỉ đếm số ô đúng)
+            const dropZones = document.querySelectorAll('.drop-zone');
+            dropZones.forEach((zone, index) => {
+                if (zone.classList.contains('correct-drop')) {
+                    score++;
+                } else {
+                    // Nếu chưa làm hoặc làm sai, hiện đáp án đúng (Màu đỏ)
+                    zone.innerText = exercise1Data[index].answer;
+                    zone.style.color = 'var(--danger-color)';
+                    zone.style.borderBottomColor = 'var(--danger-color)';
+                }
+                // Hiện nút giải thích
+                document.getElementById(`btn-group-ex1-${index}`).style.display = 'block';
+            });
+
+            // Chấm Bài 2
+            exercise2Data.forEach((item, index) => {
+                const input = document.getElementById(`ex2-input-${index}`);
+                const userVal = input.value.trim().toLowerCase();
+                const correctAnswers = item.answer.map(a => a.toLowerCase());
+
+                if (correctAnswers.includes(userVal)) {
+                    input.classList.add('correct');
+                    score++;
+                } else {
+                    input.classList.add('wrong');
+                    // Hiện đáp án đúng bên cạnh nếu sai
+                    const span = document.createElement('span');
+                    span.innerText = ` (${item.answer[0]})`;
+                    span.style.color = 'var(--danger-color)';
+                    span.style.fontWeight = 'bold';
+                    input.parentNode.insertBefore(span, input.nextSibling);
+                }
+                input.disabled = true;
+                // Hiện nút giải thích
+                document.getElementById(`btn-group-ex2-${index}`).style.display = 'block';
+            });
+
+            // Tính điểm thang 10
+            const finalScore = (score / totalQuestions) * 10;
+            const roundedScore = Math.round(finalScore * 10) / 10;
+
+            // Hiển thị kết quả
+            document.getElementById('result-area').style.display = 'block';
+            document.getElementById('score-display').innerText = `${roundedScore} / 10`;
+
+            // Nhận xét
+            let feedback = "";
+            if (roundedScore >= 9) feedback = "Xuất sắc! (Excellent)";
+            else if (roundedScore >= 7) feedback = "Khá tốt! (Good job)";
+            else if (roundedScore >= 5) feedback = "Trung bình (Average)";
+            else feedback = "Cần cố gắng nhiều hơn (Needs improvement)";
+            
+            document.getElementById('feedback-msg').innerText = feedback;
+            
+            // Cuộn xuống kết quả
+            document.getElementById('result-area').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // --- HÀM TIỆN ÍCH ---
+
+        function toggleInfo(id) {
+            const el = document.getElementById(id);
+            if (el.style.display === 'block') {
+                el.style.display = 'none';
+            } else {
+                // Ẩn các box khác trong cùng câu để gọn (tuỳ chọn)
+                el.style.display = 'block';
+            }
+        }
+
+        function resetTest() {
+            if (confirm("Bạn có chắc chắn muốn làm lại từ đầu không?")) {
+                window.scrollTo(0, 0);
+                location.reload();
+            }
+        }
+
+    </script>
+</body>
+</html>
